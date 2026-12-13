@@ -139,6 +139,10 @@ tests        ctest smoke tests, host tests, Windows Sandbox suite
 tools        icon generator
 ```
 
+## Contributing
+
+Issues and pull requests are welcome. If you use AI, please read [AI_POLICY.md](AI_POLICY.md) first.
+
 ## License
 
 MIT – see [LICENSE](LICENSE). Copyright (c) 2026 ariazonaa.

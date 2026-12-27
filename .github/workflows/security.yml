@@ -1,5 +1,6 @@
-# Security checks: CodeQL for the C++ code and the workflows, gitleaks for credentials in the history. The program uses
-# only the Windows SDK, there are no third-party libraries to check. Results: Security tab > Code scanning.
+# Security checks: CodeQL for the C++ code and the workflows, gitleaks for credentials in the history, and a check of
+# dependencies that a pull request adds. The program uses only the Windows SDK, so the actions in these workflows are the
+# only dependencies. Results: Security tab > Code scanning.
 name: Security
 
 on:
@@ -74,3 +75,13 @@ jobs:
           echo "${SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git . --redact --verbose
+
+  dependencies:
+    name: New dependencies
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1

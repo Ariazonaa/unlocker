@@ -1,23 +1,87 @@
 # Unlocker
 
-Release locked files and folders on Windows 11 – small, native, portable. A lean alternative to tools like IObit
-Unlocker: one portable EXE, no installer required, no background service, no bundled extras.
+Shows which program is locking a file or folder on Windows 11, releases the lock, and then lets you delete, rename,
+move or copy it. Small, native, portable, open source (MIT).
 
-- Finds every process that holds a file or folder (open handles, loaded modules, working directories) – also access
-  through network shares, locks held by the system itself, and files that are locked although no process reports them.
-- **Unlocks without ending the program** wherever possible: it closes the handle and the application keeps running
-  (verified with Word, Excel, LibreOffice, Explorer). Processes are ended only when unavoidable, e.g. when the program's
-  own EXE lives in the folder.
-- Then delete, rename, move or copy – or delete on the next restart. Deleting a document also removes orphaned Office
-  lock files (`~$name`, `.~lock.name#`).
-- GUI (dark, Fluent style), Explorer context menu, and a command line tool with text/table/CSV/JSON output.
-- German and English UI (follows the Windows display language).
+Not related to the older "Unlocker" by Cedrick Collomb.
+
+## Download
+
+**[Download the latest version](https://github.com/Ariazonaa/unlocker/releases/latest)**: take
+`Unlocker-<version>-x64-portable.zip`, or `arm64` for Windows on ARM.
+
+Extract it and start `unlocker.exe`. There is no installer, no background service and nothing bundled.
+
+The programs are not code-signed yet, so SmartScreen may warn on first start. Each ZIP comes with a `.sha256` file to
+check the download.
 
 ![Unlocker main window: a folder locked by Explorer, a script, a command prompt (working directory) and a media player](docs/screenshot-main.png)
+
+## When it helps
+
+Windows does not let you delete, rename or move something and shows a message like one of these:
+
+- "The action can't be completed because the file is open in another program"
+- "The action can't be completed because the folder or a file in it is open in another program"
+- "The process cannot access the file because it is being used by another process"
+
+It also helps when a file cannot be deleted although no program seems to have it open. It does not change file
+permissions, so it is not a fix for files that your account has no rights to.
+
+## How to use it
+
+1. Drag the file or folder onto the window, or choose **Open…** (Ctrl+O).
+2. The list shows every program that holds it.
+3. **Unlock** (Ctrl+U) releases the lock. **Delete** (Del) releases it and deletes the file or folder.
 
 Before deleting, Unlocker shows which programs it will release first:
 
 ![Confirmation before deleting: locks will be released first in explorer.exe, powershell.exe, cmd.exe and vlc.exe](docs/screenshot-confirm.png)
+
+You can also add it to the Explorer [context menu](#context-menu) or use the [command line](#command-line-unlockercexe).
+
+## What it does
+
+- Finds every process that holds a file or folder: open handles, loaded modules and working directories. It also finds
+  access through network shares, locks held by the system itself, and files that are locked although no process reports
+  them.
+- **Unlocks without ending the program** wherever possible: it closes the handle and the application keeps running
+  (verified with Word, Excel, LibreOffice, Explorer). Processes are ended only when unavoidable, for example when the
+  program's own EXE lives in the folder. Save your work first: a program can lose access to a file it still needs.
+- Deletes, renames, moves or copies, or deletes on the next restart. Deleting a document also removes orphaned Office
+  lock files (`~$name`, `.~lock.name#`).
+- Window (dark, Fluent style), Explorer context menu, and a command line tool with text, table, CSV and JSON output.
+- German and English, following the Windows display language.
+
+## Compared with other tools
+
+Taken from the vendors' own pages on 2026-12-27, not from our own tests. "Not stated" means the page does not say.
+
+| | Unlocker | [LockHunter](https://lockhunter.com/) 3.4.3 | [IObit Unlocker](https://www.iobit.com/en/iobit-unlocker.php) 1.3.0 | [PowerToys File Locksmith](https://learn.microsoft.com/en-us/windows/powertoys/file-locksmith) |
+|---|---|---|---|---|
+| Release a lock without ending the program | Yes, where possible | Not stated | Not stated | Not stated, it can end the process |
+| Delete, rename, copy | Yes | Yes | Yes | Not stated |
+| Delete on restart | Yes | Yes | Not stated | Not stated |
+| Command line | Yes, with JSON | Not stated | Not stated | Yes, with JSON |
+| Portable version | Yes | Yes | Not stated | Part of PowerToys |
+| Open source | Yes (MIT) | Not stated | Not stated | Yes (MIT) |
+
+If you already have PowerToys and only want to see and end the program that holds a file, File Locksmith is enough.
+LockHunter also supports Windows 7 to 10. Unlocker is newer than all of them and not code-signed yet.
+
+## Deutsch
+
+Unlocker zeigt, welches Programm eine Datei oder einen Ordner unter Windows 11 sperrt, und gibt sie frei. Danach kannst
+du sie löschen, umbenennen, verschieben oder kopieren. Das Programm, das die Datei offen hat, läuft dabei meistens
+weiter.
+
+Das hilft bei Meldungen wie „Die Aktion kann nicht abgeschlossen werden, da die Datei in einem anderen Programm geöffnet
+ist“ oder „Der Prozess kann nicht auf die Datei zugreifen, da sie von einem anderen Prozess verwendet wird“, und wenn
+sich ein Ordner nicht löschen lässt.
+
+[Neueste Version herunterladen](https://github.com/Ariazonaa/unlocker/releases/latest), entpacken und `unlocker.exe`
+starten. Eine Installation ist nicht nötig, die Oberfläche ist auf Deutsch. Das Programm ist noch nicht signiert,
+deshalb kann Windows beim ersten Start warnen.
 
 ## Build
 

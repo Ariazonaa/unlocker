@@ -29,3 +29,4 @@
 #define IDM_COLUMN_KIND      2022
 #define IDM_COLUMN_PATH      2023
 #define IDM_SHELL_MENU       2030
+#define IDM_CLASSIC_MENU     2031

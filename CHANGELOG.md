@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 - 2026-12-27
+
+- The right-click menu in Explorer can be switched on and off in the app: **More › Explorer right-click menu**. No
+  script and no administrator rights needed. On Windows 11 the entry is under "Show more options".
+
 ## 0.1.2 - 2026-10-30
 
 - Windows 11 context menu registration (`context-menu\register-w11-menu.ps1`) picked a random Windows SDK when several

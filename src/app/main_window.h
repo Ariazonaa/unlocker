@@ -113,6 +113,7 @@ private:
     void set_column_visible(int column, bool visible);
     void do_elevate();
     void do_toggle_shell_menu();
+    void do_toggle_classic_menu();
     void on_shell_toggled(bool enabled, long hr, const std::wstring& text);
     void remove_target(std::size_t index);
     void clear_targets(std::wstring status, StatusKind kind);

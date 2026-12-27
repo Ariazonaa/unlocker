@@ -34,7 +34,10 @@ libraries, no services. Just extract and run.
 
 ## Context menu
 
-Both variants can be removed again with `-Remove`.
+The easiest way is in the app: **More › Explorer right-click menu** switches the classic entry on and off (under "Show
+more options" on Windows 11, no admin rights). If you move this folder, switch it on again.
+
+The scripts do the same and also set up the new Windows 11 menu. Both can be removed again with `-Remove`.
 
 - **Windows 11, new menu** (entry directly in the right-click menu) – PowerShell **as administrator** in this folder:
   ```powershell
@@ -72,8 +75,9 @@ Gesperrte Dateien und Ordner unter Windows 11 freigeben. Keine Installation: ent
 - `unlocker.exe <Pfad>` öffnet die Oberfläche (oder Dateien ins Fenster ziehen); `unlockerc.exe <Pfad>
   [--unlock|--kill|--delete] [--yes]` ist die Kommandozeile (`--help`, `--format table|csv|json`). Exit-Codes:
   0 frei/erfolgreich, 1 Sperren gefunden, 2 Fehler, 3 Zugriff verweigert (als Administrator wiederholen).
-- Kontextmenü: `.\context-menu\register-w11-menu.ps1 -TrustCert` (Admin, braucht makeappx/signtool aus dem Windows SDK)
-  für das Windows-11-Menü oder `.\context-menu\register-classic-menu.ps1` für das klassische Menü (ohne Admin);
+- Rechtsklick-Menü: in der App unter **Weitere › Rechtsklick-Menü im Explorer** ein- und ausschalten (unter Windows 11 bei
+  „Weitere Optionen anzeigen“, ohne Adminrechte). Per Skript: `.\context-menu\register-w11-menu.ps1 -TrustCert`
+  (Admin, braucht makeappx/signtool aus dem Windows SDK) für das Windows-11-Menü oder `.\context-menu\register-classic-menu.ps1` für das klassische Menü (ohne Admin);
   `-Remove` macht es rückgängig. Danach lässt sich das Windows-11-Menü in der App unter **Weitere ›
   Windows-11-Kontextmenü** ein- und ausschalten.
 - `portable.ini` neben der EXE hält `settings.json` in diesem Ordner; ohne sie liegt sie in `%LOCALAPPDATA%\Unlocker`.

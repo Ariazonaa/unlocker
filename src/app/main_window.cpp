@@ -4,6 +4,7 @@
 #include "instance.h"
 #include "resource.h"
 #include "settings.h"
+#include "classic_menu.h"
 #include "shell_package.h"
 #include "strings.h"
 #include "theme.h"
@@ -84,11 +85,13 @@ struct ShellToggleDone {
     shell_package::Outcome outcome;
 };
 
-std::filesystem::path exe_directory() {
+std::filesystem::path exe_path() {
     std::wstring path(32768, L'\0');
     path.resize(GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size())));
-    return std::filesystem::path(path).parent_path();
+    return path;
 }
+
+std::filesystem::path exe_directory() { return exe_path().parent_path(); }
 
 std::wstring error_text(const std::error_code& ec) {
     if (ec.category() == error_category()) {
@@ -1346,6 +1349,7 @@ void MainWindow::on_command(int id) {
         case IDM_COLUMN_PATH: set_column_visible(ColPath, hidden_columns_.contains(ColPath)); break;
         case IDC_ELEVATE: do_elevate(); break;
         case IDM_SHELL_MENU: do_toggle_shell_menu(); break;
+        case IDM_CLASSIC_MENU: do_toggle_classic_menu(); break;
         case IDM_RENAME: do_rename(); break;
         case IDM_MOVE: do_move_or_copy(false); break;
         case IDM_COPY: do_move_or_copy(true); break;
@@ -2035,9 +2039,11 @@ void MainWindow::do_more_menu() {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (elevated_ && !targets_.empty() ? MF_ENABLED : MF_GRAYED), IDM_DELETE_REBOOT,
                 tr(S::MenuDeleteReboot));
-    // Globale Einstellung – auch ohne Ziel erreichbar; Häkchen = Sparse Package für diesen Benutzer registriert
+    // Globale Einstellungen – auch ohne Ziel erreichbar; Häkchen = für diesen Benutzer registriert
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING | (classic_menu::registered(exe_path()) ? MF_CHECKED : 0), IDM_CLASSIC_MENU,
+                tr(S::MenuClassicIntegration));
     if (shell_package::supported()) {
-        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         const bool registered = !shell_package::registered_full_name().empty();
         AppendMenuW(menu, MF_STRING | (registered ? MF_CHECKED : 0) | (shell_busy_ ? MF_GRAYED : 0), IDM_SHELL_MENU,
                     tr(S::MenuShellIntegration));
@@ -2127,6 +2133,19 @@ void MainWindow::do_elevate() {
         return;
     }
     DestroyWindow(hwnd_);
+}
+
+// Klassisches Kontextmenü ein-/ausschalten: nur HKCU-Schlüssel, ohne Adminrechte und sofort fertig.
+void MainWindow::do_toggle_classic_menu() {
+    const auto exe = exe_path();
+    const bool enable = !classic_menu::registered(exe);
+    if (const auto ec = enable ? classic_menu::enable(exe, tr(S::ClassicVerb)) : classic_menu::disable()) {
+        set_status(tr(S::ShellToggleFailedTitle), StatusKind::Error);
+        inform(hwnd_, fonts_, tr(S::ShellToggleFailedTitle), error_text(ec), true);
+        return;
+    }
+    const S enabled = shell_package::supported() ? S::ClassicEnabledW11 : S::ClassicEnabled;
+    set_status(tr(enable ? enabled : S::ClassicDisabled), StatusKind::Ok);
 }
 
 // Windows-11-Kontextmenü ein-/ausschalten. Die Bereitstellung dauert Sekunden und blockiert – daher auf einem

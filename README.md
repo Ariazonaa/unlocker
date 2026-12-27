@@ -38,7 +38,9 @@ Before deleting, Unlocker shows which programs it will release first:
 
 ![Confirmation before deleting: locks will be released first in explorer.exe, powershell.exe, cmd.exe and vlc.exe](docs/screenshot-confirm.png)
 
-You can also add it to the Explorer [context menu](#context-menu) or use the [command line](#command-line-unlockercexe).
+To add it to the right-click menu in Explorer, choose **More › Explorer right-click menu**. On Windows 11 the entry is
+under "Show more options". There is also an entry for the [new Windows 11 menu](#context-menu), and a
+[command line](#command-line-unlockercexe) for scripts.
 
 ## What it does
 
@@ -123,11 +125,16 @@ scripts with manifest and logos, and `SHA256SUMS.txt`.
 
 ## Context menu
 
+The classic entry (Windows 10, or "Show more options" on Windows 11) is switched on and off in the app under
+**More › Explorer right-click menu**. It needs no administrator rights. If you move the folder, switch it on again.
+
+The entry directly in the new Windows 11 menu needs a signed package, which this script builds:
+
 ```powershell
 # Windows 11 (new menu) – sparse package; trusts a self-signed development certificate once
 .\packaging\register-w11-menu.ps1
 
-# Classic menu (Windows 10 / "Show more options")
+# The classic menu by script instead of in the app
 .\packaging\register-classic-menu.ps1
 ```
 

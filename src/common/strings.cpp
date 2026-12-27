@@ -136,6 +136,12 @@ constexpr Entry kTable[] = {
      L"The signed package is built once by packaging\\register-w11-menu.ps1 (Windows SDK, dev certificate). "
      L"Afterwards the context menu can be switched on and off here."},
     {L"Kontextmenü konnte nicht geändert werden", L"Could not change the context menu"},
+    {L"Rechtsklick-Menü im Explorer", L"Explorer right-click menu"},
+    {L"Mit Unlocker entsperren", L"Unlock with Unlocker"},
+    {L"Rechtsklick-Menü aktiviert", L"Right-click menu enabled"},
+    {L"Rechtsklick-Menü aktiviert – im Explorer unter „Weitere Optionen anzeigen“",
+     L"Right-click menu enabled – in Explorer under \"Show more options\""},
+    {L"Rechtsklick-Menü deaktiviert", L"Right-click menu disabled"},
     {L"Netzwerkfreigabe", L"Network share"},
     {L"System (Kernel)", L"System (kernel)"},
     {L"Vom System gehalten (Kernel/Treiber) – lässt sich nicht lösen, nur beim Neustart löschen",

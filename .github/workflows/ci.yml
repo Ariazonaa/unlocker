@@ -38,6 +38,18 @@ jobs:
           .\tests\host-tests.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Explorer right-click menu switch
+        run: |
+          .\tests\classic-menu-tests.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-menu-shots
+          path: build/classic-menu-shots/*.png
+          if-no-files-found: ignore
+
       - name: ARM64 toolset available?
         id: arm64
         run: |

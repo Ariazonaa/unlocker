@@ -122,6 +122,11 @@ enum class S {
     ShellPackageMissingTitle,
     ShellPackageMissingHint,
     ShellToggleFailedTitle,
+    MenuClassicIntegration,
+    ClassicVerb,             // Text des Eintrags im Explorer
+    ClassicEnabled,
+    ClassicEnabledW11,
+    ClassicDisabled,
     KindRemote,
     KindSystem,
     ErrSystemHeld,

@@ -1702,6 +1702,72 @@ $Sections["shell-classic"] = {
     Check "Mehrfachauswahl: Titel '3 $($Lang.Targets)'" ($title -like "3 $($Lang.Targets)*") "($title)"
     if ($alive.Count -eq 1) { Screenshot "shell-classic-multi" (Wait-MainWindow $alive[0] 1) }
     Get-Process unlocker -ErrorAction SilentlyContinue | Stop-Process -Force
+
+    # App-Schalter "Weitere" > Rechtsklick-Menü (IDM_CLASSIC_MENU 2031): dieselben Schlüssel wie das Skript
+    $dirKey = "HKCU:\Software\Classes\Directory\shell\Unlocker"
+    $neighbor = "HKCU:\Software\Classes\Directory\shell\UnlockerTestNachbar"
+    New-Item -Path $neighbor -Force | Out-Null
+    $gui = Start-Gui $null
+    $h = $gui.Hwnd
+    Check "Klassisch-Schalter: Fenster da" ($h -ne [IntPtr]::Zero)
+    if ($h -ne [IntPtr]::Zero) {
+        function Get-ClassicItemState {
+            [Native]::PostMessageW($h, 0x0111, [IntPtr]1007, [IntPtr]::Zero) | Out-Null   # IDC_MORE
+            $deadline = (Get-Date).AddSeconds(5); $popup = [IntPtr]::Zero
+            do { Start-Sleep -Milliseconds 200; foreach ($w in [Native]::TopWindowsOf([uint32]$gui.Proc.Id)) { if ([Native]::Class($w) -eq "#32768") { $popup = $w } } } while ($popup -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline)
+            if ($popup -eq [IntPtr]::Zero) { return -2 }
+            Start-Sleep -Milliseconds 300
+            $state = [Native]::PopupItemState($popup, 2031)
+            Screenshot "gui-classic-menu-$state"
+            [Native]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero); [Native]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)
+            Start-Sleep -Milliseconds 400
+            return $state
+        }
+        function Invoke-ClassicToggle($shot) {
+            [Native]::PostMessageW($h, 0x0111, [IntPtr]2031, [IntPtr]::Zero) | Out-Null
+            Start-Sleep -Milliseconds 1500
+            Screenshot $shot $h
+        }
+        $scriptValues = @{}
+        foreach ($key in @($k, $dirKey)) {
+            $scriptValues[$key] = @("(default)", "Icon", "MultiSelectModel" | ForEach-Object { (Get-ItemProperty -LiteralPath $key).$_ }) + (Get-ItemProperty -LiteralPath "$key\command")."(default)"
+        }
+        $state = Get-ClassicItemState
+        Check "Klassisch-Schalter: Häkchen nach Registrierung per Skript" ($state -ge 0 -and ($state -band 0x8)) "(state $state)"
+
+        Invoke-ClassicToggle "gui-classic-off"
+        Check "Klassisch-Schalter: Einträge entfernt" (-not (Test-Path -LiteralPath $k) -and -not (Test-Path -LiteralPath $dirKey))
+        Check "Klassisch-Schalter: fremder Eintrag daneben bleibt" (Test-Path -LiteralPath $neighbor)
+        $state = Get-ClassicItemState
+        Check "Klassisch-Schalter: Häkchen weg" ($state -ge 0 -and -not ($state -band 0x8)) "(state $state)"
+
+        Invoke-ClassicToggle "gui-classic-on"
+        foreach ($key in @($k, $dirKey)) {
+            $now = @("(default)", "Icon", "MultiSelectModel" | ForEach-Object { (Get-ItemProperty -LiteralPath $key).$_ }) + (Get-ItemProperty -LiteralPath "$key\command")."(default)"
+            Check "Klassisch-Schalter: gleiche Werte wie das Skript" (($now -join "|") -eq ($scriptValues[$key] -join "|")) "($($now -join '|'))"
+        }
+
+        # Eintrag zeigt auf einen alten Ordner: kein Häkchen, ein Klick richtet ihn auf diese EXE ein
+        Set-ItemProperty -LiteralPath "$k\command" -Name "(default)" -Value '"C:\Alt\unlocker.exe" "%1"'
+        $state = Get-ClassicItemState
+        Check "Klassisch-Schalter: alter Pfad = kein Häkchen" ($state -ge 0 -and -not ($state -band 0x8)) "(state $state)"
+        Invoke-ClassicToggle "gui-classic-repair"
+        Check "Klassisch-Schalter: alter Pfad repariert" ((Get-ItemProperty -LiteralPath "$k\command")."(default)" -eq "`"$Bin\unlocker.exe`" `"%1`"")
+        Check "Klassisch-Schalter: kein Fehlerdialog" ((Find-Dialog $gui.Proc.Id 1) -eq [IntPtr]::Zero)
+        Stop-Process -Id $gui.Proc.Id -Force
+
+        # Der von der App angelegte Eintrag startet Unlocker mit der Datei
+        (New-Object -ComObject Shell.Application).Namespace($msDir).ParseName("pick-1.txt").InvokeVerb("Unlocker")
+        $deadline = (Get-Date).AddSeconds(15); $launched = $null; $title = ""
+        do {
+            Start-Sleep -Milliseconds 500
+            $launched = Get-Process unlocker -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($launched) { $title = [Native]::Text((Wait-MainWindow $launched 1)) }
+        } while ($title -notlike "pick-1.txt*" -and (Get-Date) -lt $deadline)
+        Check "Klassisch-Schalter: Eintrag startet Unlocker mit der Datei" ($title -like "pick-1.txt*") "($title)"
+        Get-Process unlocker -ErrorAction SilentlyContinue | Stop-Process -Force
+    }
+    Remove-Item -LiteralPath $neighbor -Recurse -Force
 }
 
 $Sections["shell-sparse"] = {
